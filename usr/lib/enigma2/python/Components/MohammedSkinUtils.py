@@ -35,10 +35,10 @@ MAX_CACHE_FILES = 600
 NEGATIVE_TTL = 30 * 60
 TIMEOUT = 5
 UA = 'Mozilla/5.0 (Enigma2; MohammedSkin)'
-SKIN_VERSION = '2.1.142'
+SKIN_VERSION = '2.1.143'
 UPDATE_BASE = 'https://raw.githubusercontent.com/mido00020/MohammedSkin/main'
 UPDATE_CMD = 'wget -q --no-check-certificate "%s/installer.sh" -O - | NORESTART=1 /bin/sh' % UPDATE_BASE
-DEFAULT_SETTINGS = {'tmdb': '', 'omdb': '', 'fanart': '', 'language': 'en-US', 'posters': True, 'backdrops': True, 'translate': True, 'theme': 'red', 'clock': 'royal', 'clock_smooth': True, 'anim': True, 'menu_style': 'classic', 'channels_style': 'classic', 'infobar_style': 'classic', 'sib_style': 'classic', 'ibposter_style': 'left', 'rating': True, 'image': '', 'family': '', 'ch_font': 'normal', 'ch_preview': 'poster', 'ch_bgposter': False, 'fit_screens': True, 'ib_backdrop': 'band', 'ib_led': True, 'ib_meter_color': 'classic', 'ib_meter_shape': 'line', 'menu_bg': 'auto', 'menu_anim': True, 'osd_fit': True, 'epg_english': True, 'date_format': 'skin', 'label_lang': 'en', 'ib_meter_back': True, 'weather_forecast': True, 'event_color': 'default', 'ch_rows': 'normal', 'pl_font': 'normal', 'ib_alpha': 'normal', 'adult_filter': 'normal', 'weather': True, 'weather_city': '', 'weather_mode': 'auto', 'weather_lat': None, 'weather_lon': None, 'weather_place_en': '', 'weather_place_ar': '', 'weather_units': 'c', 'weather_lang': 'ar', 'ar_text_font': 'tajawal', 'ar_title_font': 'lalezar', 'arabic_posters': 'auto', 'logo3d': True, 'weather_pos': 'top_right', 'pl_layout': 'grid', 'tr_lang': 'ar', 'tr_service': 'auto', 'tr_key': '', 'tr_region': ''}
+DEFAULT_SETTINGS = {'tmdb': '', 'omdb': '', 'fanart': '', 'language': 'en-US', 'posters': True, 'backdrops': True, 'translate': True, 'theme': 'red', 'clock': 'royal', 'clock_smooth': True, 'anim': True, 'menu_style': 'classic', 'channels_style': 'classic', 'infobar_style': 'classic', 'sib_style': 'classic', 'ibposter_style': 'left', 'rating': True, 'image': '', 'family': '', 'ch_font': 'normal', 'ch_preview': 'poster', 'ch_bgposter': False, 'ch_rowart': False, 'fit_screens': True, 'ib_backdrop': 'band', 'ib_led': True, 'ib_meter_color': 'classic', 'ib_meter_shape': 'line', 'menu_bg': 'auto', 'menu_anim': True, 'osd_fit': True, 'epg_english': True, 'date_format': 'skin', 'label_lang': 'en', 'ib_meter_back': True, 'weather_forecast': True, 'event_color': 'default', 'ch_rows': 'normal', 'pl_font': 'normal', 'ib_alpha': 'normal', 'adult_filter': 'normal', 'weather': True, 'weather_city': '', 'weather_mode': 'auto', 'weather_lat': None, 'weather_lon': None, 'weather_place_en': '', 'weather_place_ar': '', 'weather_units': 'c', 'weather_lang': 'ar', 'ar_text_font': 'tajawal', 'ar_title_font': 'lalezar', 'arabic_posters': 'auto', 'logo3d': True, 'weather_pos': 'top_right', 'pl_layout': 'grid', 'tr_lang': 'ar', 'tr_service': 'auto', 'tr_key': '', 'tr_region': ''}
 _settings = dict(DEFAULT_SETTINGS)
 _settings_mtime = -1
 _settings_checked = [0.0]
@@ -2653,14 +2653,17 @@ def _tune_channels_list(snippet, base):
 CH_BG_STYLES = ('classic', 'white', 'glass', 'red', 'premium', 'neon', 'carousel', 'coverflow', 'icons', 'futuristic', 'golden', 'lux', 'side')
 _CH_BASE = re.compile('[ \\t]*<ePixmap pixmap="[^"]*/img/(?:cl_bg|cls_bg|cl3_bg)\\.png" position="0,0" size="1920,1080"[^>]*?zPosition="0"[^>]*?/>[ \\t]*\n?')
 _CH_TAG = re.compile('<(widget|ePixmap|eLabel)\\b([^>]*?)(/?)>')
-_CH_ROW = re.compile('(backgroundPixmap=")([^"]+\\.png)(")')
+_CH_ROW = re.compile('((?:backgroundPixmap|\\brow)=")([^"]+\\.png)(")')
 _CH_FRAME = re.compile('(<ePixmap pixmap=")([^"]*(?:_listframe|cl4_lux_list|cl4_side_list)\\.png)(")')
 CH_BG_ROW = 0.35
 CH_BG_FRAME = 0.5
 
 def ch_bgposter():
     st = settings()
-    return bool(st.get('ch_bgposter', False)) and bool(st.get('backdrops', True)) and ch_preview() != 'live'
+    return bool(st.get('ch_bgposter', False)) and bool(st.get('backdrops', True))
+
+def ch_rowart():
+    return bool(settings().get('ch_rowart', False))
 
 def _ch_soft(m, base, factor):
     # the same picture with less opaque pixels; the original is kept when anything goes wrong
@@ -2698,12 +2701,43 @@ def _chan_bg(snippet, base):
     rest = _CH_ROW.sub(lambda m: _ch_soft(m, base, CH_BG_ROW), rest)
     rest = _CH_FRAME.sub(lambda m: _ch_soft(m, base, CH_BG_FRAME), rest)
     layers = (bm.group(0).rstrip('\n') + '\n'
-              '\t\t<widget source="ServiceEvent" render="MohammedPoster" kind="backdrop" event="now" delay="700" logo="0" cover="1" position="0,0" size="1920,1080" zPosition="1" />\n'
+              '\t\t<widget source="ServiceEvent" render="MohammedPoster" kind="backdrop" event="now" delay="700" logo="bg" cover="1" position="0,0" size="1920,1080" zPosition="1" />\n'
               '\t\t<ePixmap pixmap="/usr/share/enigma2/MohammedSkin/img/cl_bgveil.png" position="0,0" size="1920,1080" alphatest="blend" zPosition="2" />\n')
     return rest.replace(mark, layers, 1)
 
+CH_ROWART_SKIP = ('picrows', 'picwide')  # they have it already
+_CH_LIST = re.compile('<widget name="list"[^>]*serviceItemHeight="(\\d+)"[^>]*/>')
+
+def _chan_rows(snippet, base):
+    # the programme picture of every channel in its own row, behind the (see-through) list, on any style
+    if not ch_rowart():
+        return snippet
+    head = re.search('<!-- CHANNELS START \\((\\w+)\\) -->', snippet)
+    if not head or head.group(1) in CH_ROWART_SKIP or 'render="MohammedRowsArt"' in snippet:
+        return snippet
+    lm = _CH_LIST.search(snippet)
+    if not lm:
+        return snippet
+    tag = lm.group(0)
+    box = re.search('position="(\\d+),(\\d+)" size="(\\d+),(\\d+)"', tag)
+    zm = re.search('zPosition="(\\d+)"', tag)
+    if not box or 'transparent="1"' not in tag:
+        return snippet
+    lz = int(zm.group(1)) if zm else 1
+    rm = re.search('backgroundPixmap="([^"]*)"', tag)
+    row = rm.group(1) if rm else ''
+    new_tag = tag.replace(rm.group(0) + ' ', '').replace(rm.group(0), '') if rm else tag
+    mark = '@@CHLIST@@'
+    rest = snippet.replace(tag, mark, 1)
+    # everything from the list up moves one layer up; the pictures go in the free layer under the list
+    rest = re.sub('zPosition="(\\d+)"', lambda m: 'zPosition="%d"' % (int(m.group(1)) + (1 if int(m.group(1)) >= lz else 0)), rest)
+    new_tag = re.sub('zPosition="\\d+"', 'zPosition="%d"' % (lz + 1), new_tag) if zm else new_tag.replace('/>', 'zPosition="%d" />' % (lz + 1))
+    art = '<widget source="ServiceEvent" render="MohammedRowsArt" row="%s" rowheight="%s" delay="250" position="%s,%s" size="%s,%s" alphatest="blend" zPosition="%d" />\n\t\t' % (
+        row, lm.group(1), box.group(1), box.group(2), box.group(3), box.group(4), lz)
+    return rest.replace(mark, art + new_tag, 1)
+
 def _tune_channels(snippet, base):
-    return _chan_bg(_tune_channels_list(snippet, base), base)
+    return _chan_bg(_chan_rows(_tune_channels_list(snippet, base), base), base)
 
 DATE_FORMAT = (('skin', 'Skin default'), ('ymd', 'Year / month / day'), ('dmy', 'Day / month / year'), ('dots', 'Day.month.year'), ('iso', 'ISO'), ('us', 'Month / day / year'), ('text', 'Day month year'))
 DATE_PATTERNS = {'ymd': ('%Y/%m/%d %a', '%m/%d %a'), 'dmy': ('%d/%m/%Y %a', '%d/%m %a'), 'dots': ('%a %d.%m.%Y', '%a %d.%m'), 'iso': ('%Y-%m-%d', '%m-%d'), 'us': ('%a %m/%d/%Y', '%a %m/%d'), 'text': ('%d %b %Y', '%a %d %b')}
@@ -3558,6 +3592,81 @@ def _raqm():
     except Exception:
         return False
 _logo_busy = {}
+
+def picon_bg(ref, name, w, h):
+    # A channel without a programme picture, behind the whole channel list: its logo large on the right,
+    # its colours as a soft glow over the skin's dark colour. Made small and blurred, so it is quick.
+    picon = picon_path(ref)
+    if not picon:
+        return None
+    tag = md5((u'%s|%s|%dx%d' % (picon, settings().get('theme', 'red'), w, h)).encode('utf-8')).hexdigest()
+    out = os.path.join(CACHE_DIR, 'logobg_%s.jpg' % tag)
+    if os.path.exists(out):
+        return out
+    try:
+        from PIL import Image, ImageFilter
+        lz = Image.LANCZOS if hasattr(Image, 'LANCZOS') else Image.ANTIALIAS
+        if not os.path.isdir(CACHE_DIR):
+            os.makedirs(CACHE_DIR)
+        t = load_themes().get(settings().get('theme', 'red')) or {}
+        ink = _hex_rgb(t.get('ink', '#060304'), (6, 3, 4))
+        logo = Image.open(picon).convert('RGBA')
+        bb = logo.getbbox()
+        if bb:
+            logo = logo.crop(bb)
+        sw, sh = 480, 270
+        small = Image.new('RGBA', (sw, sh), ink + (255,))
+        gh = int(sh * 0.5)
+        gw = max(1, int(logo.size[0] * gh / float(max(1, logo.size[1]))))
+        if gw > int(sw * 0.45):
+            gw = int(sw * 0.45)
+            gh = max(1, int(logo.size[1] * gw / float(max(1, logo.size[0]))))
+        glow = logo.resize((gw, gh), lz)
+        glow.putalpha(glow.getchannel('A').point(lambda v: int(v * 0.5)))
+        small.alpha_composite(glow, (int(sw * 0.78) - gw // 2, (sh - gh) // 2))
+        small = small.filter(ImageFilter.GaussianBlur(28))
+        big = small.resize((w, h), lz)
+        lh = int(h * 0.24)
+        lw = int(logo.size[0] * lh / float(max(1, logo.size[1])))
+        if lw > int(w * 0.3):
+            lw = int(w * 0.3)
+            lh = int(logo.size[1] * lw / float(max(1, logo.size[0])))
+        big.alpha_composite(logo.resize((max(1, lw), max(1, lh)), lz), (int(w * 0.78) - lw // 2, (h - lh) // 2))
+        big.convert('RGB').save(out + '.part', 'JPEG', quality=86)
+        os.rename(out + '.part', out)
+        return out
+    except Exception as e:
+        print('[MohammedSkin] logo background: %s' % e)
+        return None
+
+def picon_bg_async(ref, name, w, h, callback):
+    sref = ref.toString() if hasattr(ref, 'toString') else str(ref or '')
+    key = 'bg|%s|%dx%d' % (sref, w, h)
+    with _lock:
+        if key in _logo_busy:
+            _logo_busy[key].append(callback)
+            return None
+        _logo_busy[key] = [callback]
+
+    def work():
+        path = None
+        try:
+            with CPU:
+                path = picon_bg(ref, name, w, h)
+        except Exception:
+            path = None
+        with _lock:
+            cbs = _logo_busy.pop(key, [])
+        for cb in cbs:
+            try:
+                from twisted.internet import reactor
+                reactor.callFromThread(cb, path)
+            except Exception:
+                pass
+    th = threading.Thread(target=work, name='MohammedSkinLogoBg')
+    th.daemon = True
+    th.start()
+    return None
 
 def picon3d_async(ref, name, w, h, callback):
     sref = ref.toString() if hasattr(ref, 'toString') else str(ref or '')

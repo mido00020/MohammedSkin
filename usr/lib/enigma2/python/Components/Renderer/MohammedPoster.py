@@ -79,7 +79,9 @@ class MohammedPoster(Renderer):
 			elif attrib == "fill":
 				self.fill = value.strip()
 			elif attrib == "logo":
-				self.logo = value.strip().lower() not in ("0", "no", "false", "off")
+				v = value.strip().lower()
+				self.logo = v not in ("0", "no", "false", "off")
+				self.logobg = v == "bg"  # the logo as a full background (behind the channel list)
 			elif attrib == "cover":
 				self.cover = value.strip().lower() in ("1", "yes", "true", "on")
 			elif attrib == "delay":
@@ -261,7 +263,10 @@ class MohammedPoster(Renderer):
 			if key != self.current or not self.instance:
 				return
 			size = self.instance.size()
-			path = U.picon3d_async(ref, name, size.width(), size.height(), lambda p, k=key: self.onLogo(k, p))
+			if getattr(self, "logobg", False):
+				path = U.picon_bg_async(ref, name, size.width(), size.height(), lambda p, k=key: self.onLogo(k, p))
+			else:
+				path = U.picon3d_async(ref, name, size.width(), size.height(), lambda p, k=key: self.onLogo(k, p))
 			if path:
 				self.display(path)
 			return
@@ -276,7 +281,9 @@ class MohammedPoster(Renderer):
 
 	def onLogo(self, key, path):
 		if self.instance and key == self.current:
-			if path:
+			if path and getattr(self, "logobg", False):
+				self.showPath(path)  # made at the full size already: no crop
+			elif path:
 				self.display(path)
 			else:
 				self.hide()
