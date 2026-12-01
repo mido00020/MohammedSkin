@@ -35,10 +35,10 @@ MAX_CACHE_FILES = 600
 NEGATIVE_TTL = 30 * 60
 TIMEOUT = 5
 UA = 'Mozilla/5.0 (Enigma2; MohammedSkin)'
-SKIN_VERSION = '2.1.141'
+SKIN_VERSION = '2.1.142'
 UPDATE_BASE = 'https://raw.githubusercontent.com/mido00020/MohammedSkin/main'
 UPDATE_CMD = 'wget -q --no-check-certificate "%s/installer.sh" -O - | NORESTART=1 /bin/sh' % UPDATE_BASE
-DEFAULT_SETTINGS = {'tmdb': '', 'omdb': '', 'fanart': '', 'language': 'en-US', 'posters': True, 'backdrops': True, 'translate': True, 'theme': 'red', 'clock': 'royal', 'clock_smooth': True, 'anim': True, 'menu_style': 'classic', 'channels_style': 'classic', 'infobar_style': 'classic', 'sib_style': 'classic', 'ibposter_style': 'left', 'rating': True, 'image': '', 'family': '', 'ch_font': 'normal', 'ch_preview': 'poster', 'fit_screens': True, 'ib_backdrop': 'band', 'ib_led': True, 'ib_meter_color': 'classic', 'ib_meter_shape': 'line', 'menu_bg': 'auto', 'menu_anim': True, 'osd_fit': True, 'epg_english': True, 'date_format': 'skin', 'label_lang': 'en', 'ib_meter_back': True, 'weather_forecast': True, 'event_color': 'default', 'ch_rows': 'normal', 'pl_font': 'normal', 'ib_alpha': 'normal', 'adult_filter': 'normal', 'weather': True, 'weather_city': '', 'weather_mode': 'auto', 'weather_lat': None, 'weather_lon': None, 'weather_place_en': '', 'weather_place_ar': '', 'weather_units': 'c', 'weather_lang': 'ar', 'ar_text_font': 'tajawal', 'ar_title_font': 'lalezar', 'arabic_posters': 'auto', 'logo3d': True, 'weather_pos': 'top_right', 'pl_layout': 'grid', 'tr_lang': 'ar', 'tr_service': 'auto', 'tr_key': '', 'tr_region': ''}
+DEFAULT_SETTINGS = {'tmdb': '', 'omdb': '', 'fanart': '', 'language': 'en-US', 'posters': True, 'backdrops': True, 'translate': True, 'theme': 'red', 'clock': 'royal', 'clock_smooth': True, 'anim': True, 'menu_style': 'classic', 'channels_style': 'classic', 'infobar_style': 'classic', 'sib_style': 'classic', 'ibposter_style': 'left', 'rating': True, 'image': '', 'family': '', 'ch_font': 'normal', 'ch_preview': 'poster', 'ch_bgposter': False, 'fit_screens': True, 'ib_backdrop': 'band', 'ib_led': True, 'ib_meter_color': 'classic', 'ib_meter_shape': 'line', 'menu_bg': 'auto', 'menu_anim': True, 'osd_fit': True, 'epg_english': True, 'date_format': 'skin', 'label_lang': 'en', 'ib_meter_back': True, 'weather_forecast': True, 'event_color': 'default', 'ch_rows': 'normal', 'pl_font': 'normal', 'ib_alpha': 'normal', 'adult_filter': 'normal', 'weather': True, 'weather_city': '', 'weather_mode': 'auto', 'weather_lat': None, 'weather_lon': None, 'weather_place_en': '', 'weather_place_ar': '', 'weather_units': 'c', 'weather_lang': 'ar', 'ar_text_font': 'tajawal', 'ar_title_font': 'lalezar', 'arabic_posters': 'auto', 'logo3d': True, 'weather_pos': 'top_right', 'pl_layout': 'grid', 'tr_lang': 'ar', 'tr_service': 'auto', 'tr_key': '', 'tr_region': ''}
 _settings = dict(DEFAULT_SETTINGS)
 _settings_mtime = -1
 _settings_checked = [0.0]
@@ -2618,7 +2618,7 @@ def _list_extras(snippet, base):
         return tag
     return _LIST_TAG.sub(fix, snippet)
 
-def _tune_channels(snippet, base):
+def _tune_channels_list(snippet, base):
     snippet = _live_channels(snippet)
     ff = _factor(CH_FONT, tune_value('ch_font', CH_FONT))
     rf = _factor(CH_ROWS, tune_value('ch_rows', CH_ROWS))
@@ -2648,6 +2648,63 @@ def _tune_channels(snippet, base):
             tag = _ROW_PIX.sub(pix, tag)
         return tag
     return _list_extras(re.sub('<widget name="list"[^>]*serviceItemHeight="\\d+"[^>]*/>', tune_list, snippet), base)
+# The programme picture behind the whole channel list (optional): the list and its frames turn see-through and the
+# backdrop of the programme fills the screen, as the cinema rows (19 - 21) already do. Styles 13 - 23 are left alone.
+CH_BG_STYLES = ('classic', 'white', 'glass', 'red', 'premium', 'neon', 'carousel', 'coverflow', 'icons', 'futuristic', 'golden', 'lux', 'side')
+_CH_BASE = re.compile('[ \\t]*<ePixmap pixmap="[^"]*/img/(?:cl_bg|cls_bg|cl3_bg)\\.png" position="0,0" size="1920,1080"[^>]*?zPosition="0"[^>]*?/>[ \\t]*\n?')
+_CH_TAG = re.compile('<(widget|ePixmap|eLabel)\\b([^>]*?)(/?)>')
+_CH_ROW = re.compile('(backgroundPixmap=")([^"]+\\.png)(")')
+_CH_FRAME = re.compile('(<ePixmap pixmap=")([^"]*(?:_listframe|cl4_lux_list|cl4_side_list)\\.png)(")')
+CH_BG_ROW = 0.35
+CH_BG_FRAME = 0.5
+
+def ch_bgposter():
+    st = settings()
+    return bool(st.get('ch_bgposter', False)) and bool(st.get('backdrops', True)) and ch_preview() != 'live'
+
+def _ch_soft(m, base, factor):
+    # the same picture with less opaque pixels; the original is kept when anything goes wrong
+    path = m.group(2)
+    if '/img/' not in path:
+        return m.group(0)
+    pre, tail = path.split('/img/', 1)
+    name = os.path.basename(tail)[:-4]
+    src = os.path.join(base, 'img', *tail.split('/'))
+    out = alpha_png(src, os.path.join(base, 'img', TUNE_DIR, '%s_bgp.png' % name), factor)
+    if not out:
+        return m.group(0)
+    return '%s%s/img/%s/%s_bgp.png%s' % (m.group(1), pre, TUNE_DIR, name, m.group(3))
+
+def _chan_bg(snippet, base):
+    if not ch_bgposter():
+        return snippet
+    head = re.search('<!-- CHANNELS START \\((\\w+)\\) -->', snippet)
+    if not head or head.group(1) not in CH_BG_STYLES:
+        return snippet
+    bm = _CH_BASE.search(snippet)
+    veil = os.path.join(base, 'img', 'cl_bgveil.png')
+    if not bm or not os.path.isfile(veil):
+        return snippet
+    mark = '@@CHBASE@@'
+    rest = snippet[:bm.start()] + mark + snippet[bm.end():]
+
+    def need_z(m):
+        if 'zPosition=' in m.group(2):
+            return m.group(0)
+        return '<%s%s zPosition="0"%s>' % (m.group(1), m.group(2).rstrip(), ' /' if m.group(3) else '')
+    rest = _CH_TAG.sub(need_z, rest)
+    # everything of the style goes three layers up; the layers 0 (its dark base), 1 (the picture) and 2 (a veil) stay below it
+    rest = re.sub('zPosition="(\\d+)"', lambda m: 'zPosition="%d"' % (int(m.group(1)) + 3), rest)
+    rest = _CH_ROW.sub(lambda m: _ch_soft(m, base, CH_BG_ROW), rest)
+    rest = _CH_FRAME.sub(lambda m: _ch_soft(m, base, CH_BG_FRAME), rest)
+    layers = (bm.group(0).rstrip('\n') + '\n'
+              '\t\t<widget source="ServiceEvent" render="MohammedPoster" kind="backdrop" event="now" delay="700" logo="0" cover="1" position="0,0" size="1920,1080" zPosition="1" />\n'
+              '\t\t<ePixmap pixmap="/usr/share/enigma2/MohammedSkin/img/cl_bgveil.png" position="0,0" size="1920,1080" alphatest="blend" zPosition="2" />\n')
+    return rest.replace(mark, layers, 1)
+
+def _tune_channels(snippet, base):
+    return _chan_bg(_tune_channels_list(snippet, base), base)
+
 DATE_FORMAT = (('skin', 'Skin default'), ('ymd', 'Year / month / day'), ('dmy', 'Day / month / year'), ('dots', 'Day.month.year'), ('iso', 'ISO'), ('us', 'Month / day / year'), ('text', 'Day month year'))
 DATE_PATTERNS = {'ymd': ('%Y/%m/%d %a', '%m/%d %a'), 'dmy': ('%d/%m/%Y %a', '%d/%m %a'), 'dots': ('%a %d.%m.%Y', '%a %d.%m'), 'iso': ('%Y-%m-%d', '%m-%d'), 'us': ('%a %m/%d/%Y', '%a %m/%d'), 'text': ('%d %b %Y', '%a %d %b')}
 _DATE_RE = re.compile('(<convert type="ClockToText">Format:)(%a %d\\.%m\\.%Y|%A %e %B|%a %e %B|%a %d\\.%m|%a %d %b)(</convert>)')
