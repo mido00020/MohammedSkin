@@ -166,11 +166,8 @@
 			<convert type="MohammedEcm">NotConnected</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="1450,1039" size="80,28" font="Semi;17" foregroundColor="ivory" backgroundColor="ink" transparent="1" noWrap="1" zPosition="3">
-			<convert type="MohammedEcm">Cam</convert>
-		</widget>
-		<widget source="session.CurrentService" render="Label" position="1532,1039" size="318,28" font="Regular;17" halign="left" foregroundColor="okgreen" backgroundColor="ink" transparent="1" noWrap="1" zPosition="3">
-			<convert type="MohammedEcm">Full</convert>
+		<widget source="session.CurrentService" render="Label" position="1450,1039" size="400,28" font="Regular;17" halign="left" foregroundColor="okgreen" backgroundColor="ink" transparent="1" noWrap="1" zPosition="3">
+			<convert type="MohammedEcm">HostMs:34</convert>
 		</widget>
 		<!-- widgets some images ask for; hidden -->
 		<widget name="key_red" objectTypes="key_red,Label,Button" position="0,1100" size="20,20" font="Regular;10" transparent="1" zPosition="-1" />

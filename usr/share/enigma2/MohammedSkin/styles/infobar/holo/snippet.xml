@@ -172,19 +172,16 @@
 		<widget source="session.CurrentService" render="Label" position="674,1034" size="62,32" font="Regular;19" halign="left" valign="center" foregroundColor="ivory" backgroundColor="ink" transparent="1" noWrap="1" zPosition="6">
 			<convert type="MohammedBox">Temp</convert>
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmap="/usr/share/enigma2/MohammedSkin/img/dot_green.png" position="1092,1040" size="20,20" alphatest="blend" zPosition="6">
+		<widget source="session.CurrentService" render="Pixmap" pixmap="/usr/share/enigma2/MohammedSkin/img/dot_green.png" position="1154,1040" size="20,20" alphatest="blend" zPosition="6">
 			<convert type="MohammedEcm">IsConnected</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<widget source="session.CurrentService" render="Pixmap" pixmap="/usr/share/enigma2/MohammedSkin/img/dot_red.png" position="1092,1040" size="20,20" alphatest="blend" zPosition="6">
+		<widget source="session.CurrentService" render="Pixmap" pixmap="/usr/share/enigma2/MohammedSkin/img/dot_red.png" position="1154,1040" size="20,20" alphatest="blend" zPosition="6">
 			<convert type="MohammedEcm">NotConnected</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="1118,1034" size="84,32" font="Semi;18" halign="left" valign="center" foregroundColor="ivory" backgroundColor="ink" transparent="1" noWrap="1" zPosition="6">
-			<convert type="MohammedEcm">Cam</convert>
-		</widget>
-		<widget source="session.CurrentService" render="Label" position="1206,1034" size="244,32" font="Regular;18" halign="left" valign="center" foregroundColor="signal" backgroundColor="ink" transparent="1" noWrap="1" zPosition="6">
-			<convert type="MohammedEcm">Full</convert>
+		<widget source="session.CurrentService" render="Label" position="1180,1034" size="270,32" font="Regular;16" halign="left" valign="center" foregroundColor="signal" backgroundColor="ink" transparent="1" noWrap="1" zPosition="6">
+			<convert type="MohammedEcm">HostMs:16</convert>
 		</widget>
 		<ePixmap pixmap="/usr/share/enigma2/MohammedSkin/img/st_net.png" position="1560,1035" size="22,22" alphatest="blend" zPosition="6" />
 		<widget source="session.CurrentService" render="Label" position="1588,1032" size="272,28" font="Regular;19" halign="left" valign="center" foregroundColor="ivory" backgroundColor="ink" transparent="1" noWrap="1" zPosition="6">

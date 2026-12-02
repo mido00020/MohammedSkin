@@ -113,11 +113,8 @@
 			<convert type="MohammedEcm">NotConnected</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="356,976" size="84,30" font="Semi;18" halign="left" valign="center" foregroundColor="ivory" backgroundColor="ink" transparent="1" noWrap="1" zPosition="4">
-			<convert type="MohammedEcm">Cam</convert>
-		</widget>
-		<widget source="session.CurrentService" render="Label" position="444,976" size="346,30" font="Regular;18" halign="left" valign="center" foregroundColor="signal" backgroundColor="ink" transparent="1" noWrap="1" zPosition="4">
-			<convert type="MohammedEcm">Short</convert>
+		<widget source="session.CurrentService" render="Label" position="356,976" size="434,30" font="Regular;18" halign="left" valign="center" foregroundColor="signal" backgroundColor="ink" transparent="1" noWrap="1" zPosition="4">
+			<convert type="MohammedEcm">HostMs:35</convert>
 		</widget>
 		<ePixmap pixmap="/usr/share/enigma2/MohammedSkin/img/icon_sat.png" position="1132,822" size="40,40" alphatest="blend" zPosition="4" />
 		<widget source="session.CurrentService" render="Label" position="1178,824" size="180,36" font="Semi;24" halign="left" valign="center" foregroundColor="ivory" backgroundColor="ink" transparent="1" noWrap="1" zPosition="4">

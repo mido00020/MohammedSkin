@@ -9,6 +9,7 @@
 #   <convert type="MohammedEcm">Line</convert>         cs.myserver.net  CCcam  0.21 s
 #   <convert type="MohammedEcm">Short</convert>        0.21 s · 0B00 · cs.myserver.net
 #   <convert type="MohammedEcm">Full</convert>         0.21 s · CCcam · CAID 0B00 · hop 1 · cs.myserver.net
+#   <convert type="MohammedEcm">HostMs:20</convert>   cs.myserver.net  210 ms  (the host name only, cut to 20 letters so the time always shows)
 #   <convert type="MohammedEcm">IsConnected</convert>  boolean (green / red dot)
 #   <convert type="MohammedEcm">Keys</convert>         several lines: CAID / PID / provider, reader and protocol,
 #                                                      ECM time and the control words (CW0 / CW1) as OSCam(-Emu) writes them
@@ -60,6 +61,31 @@ def running_cam():
 	return name
 
 
+def host_only(server):
+	"""the name of the server alone: no port, no protocol, no brackets ("cs.host.net:12000 (cccam)" -> "cs.host.net")"""
+	s = (server or "").strip()
+	if s.startswith("/"):  # a card reader device (/dev/sci0): its reader name is shown instead
+		return ""
+	s = re.sub(r"\s*\(.*?\)\s*", " ", s).strip()
+	s = re.sub(r"^[a-z0-9]+://", "", s, flags=re.I)
+	s = s.split()[0] if s else ""
+	if s.startswith("[") and "]" in s:  # [ipv6]:port
+		s = s[1:s.index("]")]
+	elif s.count(":") == 1:
+		s = s.split(":")[0]
+	s = s.strip("/.,;")
+	if s.lower() in ("local", "cache", "cache1", "cache2", "cache3", "emu"):
+		s = s.capitalize()
+	return s
+
+
+def host_ms(e, limit=0):
+	host, ms = e.get("host", ""), e.get("ms", "")
+	if limit > 1 and len(host) > limit:
+		host = host[:limit - 1].rstrip(".-_") + u"\u2026"
+	return u"  ".join(x for x in (host, ms) if x)
+
+
 def read_ecm():
 	"""Return dict with server, protocol, time, caid, hops — or {} when nothing fresh."""
 	for path in ECM_FILES:
@@ -85,6 +111,7 @@ def read_ecm():
 			out["protocol"] = m.group(1)
 			server = server or m.group(2)
 		server = re.sub(r"^\s*(?:net|emu)\s*", "", server)
+		out["host"] = host_only(server) or host_only(d.get("reader", ""))
 		if server.lower() in ("local", "cache", "cache1", "cache2", "cache3"):
 			server = server.capitalize()
 		out["server"] = server.split(":")[0] if server.count(":") == 1 else server
@@ -103,6 +130,7 @@ def read_ecm():
 				if m.group(2) or val > 20:
 					val /= 1000.0
 				out["time"] = "%.2f s" % val
+				out["ms"] = "%d ms" % int(round(val * 1000))
 			except ValueError:
 				pass
 		caid = d.get("caid", "")
@@ -169,6 +197,12 @@ class MohammedEcm(Poll, Converter):
 			return e.get("time", "")
 		if t == "Caid":
 			return e.get("caid", "")
+		if t.startswith("HostMs"):
+			try:
+				limit = int(t.split(":", 1)[1])
+			except Exception:
+				limit = 0
+			return host_ms(e, limit)
 		if t == "Line":
 			return "  ".join(x for x in (e.get("server"), e.get("protocol"), e.get("time")) if x)
 		if t == "Short":  # narrow places: time, CAID and server

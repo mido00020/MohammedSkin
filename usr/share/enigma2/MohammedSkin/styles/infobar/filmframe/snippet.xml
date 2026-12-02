@@ -139,11 +139,8 @@
 			<convert type="MohammedEcm">NotConnected</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="1396,906" size="84,40" font="Semi;18" halign="left" valign="center" foregroundColor="ivory" backgroundColor="ink" transparent="1" noWrap="1" zPosition="6">
-			<convert type="MohammedEcm">Cam</convert>
-		</widget>
-		<widget source="session.CurrentService" render="Label" position="1484,906" size="148,40" font="Regular;18" halign="left" valign="center" foregroundColor="signal" backgroundColor="ink" transparent="1" noWrap="1" zPosition="6">
-			<convert type="MohammedEcm">Short</convert>
+		<widget source="session.CurrentService" render="Label" position="1396,906" size="236,34" font="Regular;16" halign="left" valign="center" foregroundColor="signal" backgroundColor="ink" transparent="1" noWrap="1" zPosition="6">
+			<convert type="MohammedEcm">HostMs:13</convert>
 		</widget>
 		<widget source="session.CurrentService" render="Label" position="1016,846" size="112,32" font="Regular;18" halign="left" valign="center" foregroundColor="ivorydim" backgroundColor="ink" transparent="1" noWrap="1" zPosition="6">
 			<convert type="MohammedBox">IP</convert>

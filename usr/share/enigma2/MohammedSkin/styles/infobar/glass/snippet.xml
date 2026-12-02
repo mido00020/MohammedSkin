@@ -47,11 +47,8 @@
 			<convert type="MohammedEcm">NotConnected</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="326,990" size="84,30" font="Semi;19" halign="left" valign="center" foregroundColor="ivory" backgroundColor="ink" transparent="1" noWrap="1" zPosition="4">
-			<convert type="MohammedEcm">Cam</convert>
-		</widget>
-		<widget source="session.CurrentService" render="Label" position="414,990" size="356,30" font="Regular;19" halign="left" valign="center" foregroundColor="signal" backgroundColor="ink" transparent="1" noWrap="1" zPosition="4">
-			<convert type="MohammedEcm">Full</convert>
+		<widget source="session.CurrentService" render="Label" position="326,990" size="444,30" font="Regular;19" halign="left" valign="center" foregroundColor="signal" backgroundColor="ink" transparent="1" noWrap="1" zPosition="4">
+			<convert type="MohammedEcm">HostMs:34</convert>
 		</widget>
 		<widget source="session.Event_Now" render="MohammedPoster" kind="backdrop" cover="1" cornerRadius="16" position="800,808" size="320,180" zPosition="3" />
 		<ePixmap pixmap="/usr/share/enigma2/MohammedSkin/img/ibx_gl_card.png" position="790,798" size="340,200" alphatest="blend" zPosition="4" />

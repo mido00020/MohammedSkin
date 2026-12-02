@@ -129,11 +129,8 @@
 			<convert type="MohammedEcm">NotConnected</convert>
 			<convert type="ConditionalShowHide" />
 		</widget>
-		<widget source="session.CurrentService" render="Label" position="1284,1000" size="80,28" font="Semi;19" halign="left" valign="center" foregroundColor="ivory" backgroundColor="ink" transparent="1" noWrap="1" zPosition="4">
-			<convert type="MohammedEcm">Cam</convert>
-		</widget>
-		<widget source="session.CurrentService" render="Label" position="1366,1000" size="232,28" font="Regular;19" halign="left" valign="center" foregroundColor="okgreen" backgroundColor="ink" transparent="1" noWrap="1" zPosition="4">
-			<convert type="MohammedEcm">Short</convert>
+		<widget source="session.CurrentService" render="Label" position="1284,1000" size="314,28" font="Regular;16" halign="left" valign="center" foregroundColor="okgreen" backgroundColor="ink" transparent="1" noWrap="1" zPosition="4">
+			<convert type="MohammedEcm">HostMs:26</convert>
 		</widget>
 		<widget source="global.CurrentTime" render="Label" position="1610,750" size="290,64" font="Title;56" halign="right" valign="center" foregroundColor="gold" backgroundColor="ink" transparent="1" noWrap="1" zPosition="5">
 			<convert type="ClockToText">Format:%H:%M</convert>
