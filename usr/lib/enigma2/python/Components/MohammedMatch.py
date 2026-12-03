@@ -15,7 +15,7 @@ BASE = os.path.join(U.SKIN_DIR, 'football')
 _K = b'M0h@mmedSk1n'
 _TASHKEEL = re.compile(u'[ً-ْـٰ]')
 _ARABIC = re.compile(u'[؀-ۿ]')
-_SPORT_CH = re.compile(u'sport|ssc|bein|ad sport|alkass|al kass|dubai sport|abu dhabi sport|sky sport|sharjah sport|ksa sport|رياض|رياضي', re.I)
+_SPORT_CH = re.compile(u'sport|spor\\b|ssc|\\bss[- ]?\\d|bein|ad sport|alkass|al kass|dubai sport|abu dhabi sport|sky sport|sharjah sport|ksa sport|thmanyah|ثمانيه|ثمانية|eurosport|dazn|arena|رياض|رياضي', re.I)
 _OTHER_SPORT = re.compile(u'تنس|كره السله|لكره السله|الكره الطائره|كره الطائره|الطائره الشاطئيه|كره اليد|كره الصالات|الهوكي|الرغبي|'
                           u'كره الماء|كره القدم الامريكيه|الدوري الاميركي لكره|الدوري الامريكي لكره|\\btennis\\b|basketball|volleyball|'
                           u'handball|futsal|\\bnba\\b|\\bnfl\\b|hockey|rugby|snooker|darts|boxing|\\bufc\\b|\\bmma\\b|padel|golf|cricket|\\bwwe\\b|formula|motogp|'
@@ -147,8 +147,10 @@ def find(title, desc=u'', genre=None, chname=u''):
         return None
     sport = genre == 4 or bool(live) or bool(_SPORT_CH.search(_u(chname))) or comp is not None
     ar = bool(_ARABIC.search(title))
+    # the satellite's own guide often writes 'Al Hilal-Al Diriyah': a dash with no spaces right between the two clubs
+    tight = len(spans) >= 2 and t[spans[0][1]:spans[1][0]].strip() in (u'-', u'–', u'—')
     if len(found) >= 2:
-        if not (sport or _VERSUS.search(t)):
+        if not (sport or tight or _VERSUS.search(t)):
             return None
         pair = _pick(found[0][1], found[1][1])
         if pair:
@@ -171,6 +173,7 @@ _SEG = re.compile(u'\\s*(?:·|•|\\||،|\\s[-–—]\\s|:)\\s*')
 _PAIR = re.compile(u'^(.{2,40}?)\\s+(?:vs\\.?|v|x|×|ضد)\\s+(.{2,40}?)$', re.I)
 _FOOT = re.compile(u'دوري|كاس|بطوله|تصفيات|كره القدم|league|liga|ligue|\\bcup\\b|copa|coppa|pokal|football|soccer|'
                    u'premier|serie a|bundesliga|eredivisie|championship|uefa|fifa|\\bcaf\\b|\\bafc\\b', re.I)
+_TIGHT = re.compile(u'^([^-\\s][^-]{1,38}[^-\\s])-([^-\\s][^-]{1,38}[^-\\s])$')   # 'Barcelona-Atl Madrid'
 _LEAD = re.compile(u'^(?:مباشر|حصري|مباراه|مباراة|live|en vivo|direct)\\s*', re.I)
 _NOT_NAME = re.compile(u'\\d{3,}|الحلقه|episode|season|\\bs\\d|\\be\\d|موسم|برنامج|ملخص|استوديو|studio|highlights', re.I)
 _PALETTE = ('1e5fbf', 'b8202f', '1f8a4c', '6a2ca0', 'd07a12', '0f7f8c', '8c1f5a', '3d4a63', 'a3912a', '2a6f3a')
@@ -183,7 +186,7 @@ def _unknown_pair(title, t, comp, found):
         return None
     for seg in _SEG.split(_TASHKEEL.sub(u'', title)):
         seg = _LEAD.sub(u'', seg.strip())
-        m = _PAIR.match(seg)
+        m = _PAIR.match(seg) or _TIGHT.match(seg)
         if not m:
             continue
         sides = []
